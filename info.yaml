@@ -1,0 +1,71 @@
+# Tiny Tapeout project information (staged submission, E6 2026-11-29; pinout = BRINGUP.md E6 table)
+project:
+  title:        "SERV4 RF4 with 16-stage TDC"
+  author:       "kousuke"
+  discord:      ""                                 # optional
+  description:  "Bit-serial RV32I subset (4 registers) running from an external SPI flash, with a delay-line TDC and calibration ring oscillators"
+  language:     "Verilog"
+  clock_hz:     20000000
+
+  tiles: "1x2"
+
+  top_module:  "tt_um_tskurata354_serv4_tdc"
+
+  # Each file is in ./src. Explicit SKY130 cells need VERILOG_DEFINES SKY130_CELLS (set in src/config.json).
+  # The TDC and RO hard macros (src/macros/tdc_core_d16, tdc_ro_d8, tdc_ro_d16) are declared in src/config.json (MACROS), not here.
+  source_files:
+    - "tt_top2.v"
+    - "tt_common.v"
+    - "serv_rf_small_top.v"
+    - "serv_rf_top.v"
+    - "serv_top.v"
+    - "serv_state.v"
+    - "serv_decode.v"
+    - "serv_immdec.v"
+    - "serv_compdec.v"
+    - "serv_aligner.v"
+    - "serv_alu.v"
+    - "serv_bufreg.v"
+    - "serv_bufreg2.v"
+    - "serv_csr.v"
+    - "serv_ctrl.v"
+    - "serv_debug.v"
+    - "serv_mem_if.v"
+    - "serv_rf_if.v"
+    - "serv_rf_ram.v"
+    - "serv_rf_ram_if.v"
+
+# Pinout = BRINGUP.md (E6) section 1. All uio pins are inputs while rst_n is low.
+pinout:
+  # Inputs
+  ui[0]: "START_ext (TDC external START); MODE=11: RO select (0 D8, 1 D16)"
+  ui[1]: "STOP_ext (TDC external STOP); MODE=11: RO window (0: 256 clk, 1: 4096 clk)"
+  ui[2]: "ADDR[0] (register shown on uo_out)"
+  ui[3]: "ADDR[1]"
+  ui[4]: "ADDR[2]"
+  ui[5]: "MODE[0] (00 TDC external, 01 TDC fixed delay, 10 TDC CPU probes, 11 RO calibration; synchronised)"
+  ui[6]: "MODE[1]"
+  ui[7]: "ARM (rising edge starts a TDC measurement, or an RO measurement in MODE=11; synchronised)"
+
+  # Outputs: REG[ADDR] - 0 STATUS, 1/2 RAW lo/hi, 3 ENC, 4/5 RO count lo/hi, 6/7 CPU_OUT lo/hi
+  uo[0]: "REG[ADDR] bit 0 (STATUS: done)"
+  uo[1]: "REG[ADDR] bit 1 (STATUS: valid)"
+  uo[2]: "REG[ADDR] bit 2 (STATUS: overflow)"
+  uo[3]: "REG[ADDR] bit 3 (STATUS: armed)"
+  uo[4]: "REG[ADDR] bit 4 (STATUS: CPU fault)"
+  uo[5]: "REG[ADDR] bit 5 (STATUS: RO done)"
+  uo[6]: "REG[ADDR] bit 6 (STATUS: MODE[0])"
+  uo[7]: "REG[ADDR] bit 7 (STATUS: MODE[1])"
+
+  # Bidirectional pins (QSPI Pmod v2.2)
+  uio[0]: "Flash CS# (output; 10k pull-up on the Pmod)"
+  uio[1]: "Flash MOSI / SD0 (output)"
+  uio[2]: "Flash MISO / SD1 (input)"
+  uio[3]: "Flash SCK = clk/2 (output)"
+  uio[4]: "SD2 / WP# (output, driven high)"
+  uio[5]: "SD3 / HOLD# (output, driven high)"
+  uio[6]: "PSRAM A CS# (output, driven high)"
+  uio[7]: "PSRAM B CS# (output, driven high)"
+
+# Do not change!
+yaml_version: 6
